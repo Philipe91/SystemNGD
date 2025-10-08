@@ -1,0 +1,193 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+:root {
+    --primary-color: #3498db;
+    --success-color: #2ecc71;
+    --gradient-start: #3E4095;
+    --gradient-end: #1e272e;
+    --card-bg: #ffffff;
+    --text-color: #333;
+    --danger-color: #e74c3c;
+    --border-color: #dfe6e9;
+    --light-text-color: #ecf0f1;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at center, #3E4095 0%, #1a1a1a 80%, #000000 100%);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* CLASSE PARA ESCONDER ELEMENTOS */
+.hidden {
+    display: none;
+}
+
+.login-container {
+    padding: 20px;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+    background-color: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.logo {
+    width: 220px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    margin-bottom: 25px;
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+.input-group {
+    position: relative;
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.input-group i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(25%);
+    color: #a4b0be;
+    font-size: 1.2em;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 12px 12px 45px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1em;
+    transition: border-color 0.3s;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.form-options {
+    text-align: right;
+    margin-bottom: 20px;
+    margin-top: -10px;
+}
+
+.form-options a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+#btn-login, #btn-reset {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--primary-color);
+    color: white;
+    font-size: 1.1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#btn-login:hover, #btn-reset:hover {
+    background-color: #2980b9;
+}
+
+#btn-login:disabled, #btn-reset:disabled {
+    background-color: #bdc3c7;
+    cursor: not-allowed;
+}
+
+.error-message {
+    color: var(--danger-color);
+    margin-top: 15px;
+    font-weight: 500;
+    min-height: 20px;
+}
+
+.signup-link {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.signup-link p {
+    font-size: 0.9em;
+    color: #636e72;
+}
+
+.signup-link a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* ESTILOS PARA A TELA DE RECUPERAÇÃO E CONFIRMAÇÃO */
+.instructions {
+    font-size: 0.95em;
+    color: #636e72;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.back-to-login {
+    margin-top: 25px;
+}
+
+.back-to-login a {
+    color: var(--primary-color);
+    font-weight: 500;
+    text-decoration: none;
+    font-size: 0.9em;
+}
+
+.confirmation-icon {
+    font-size: 4em;
+    color: var(--success-color);
+    margin-bottom: 20px;
+}

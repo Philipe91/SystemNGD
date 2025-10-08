@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Produção Avançado</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+    
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="logo-container">
+                <img src="img/logongd.png" alt="Logo da Loja" id="logo">
+            </div>
+            <nav class="navigation">
+                <h3>Menu</h3>
+                <a href="#" id="nav-painel" class="nav-item active"><i class="ph-fill ph-layout"></i> Painel</a>
+                <a href="#" id="nav-relatorios" class="nav-item"><i class="ph-fill ph-chart-bar"></i> Relatórios</a>
+                <a href="#" id="nav-configuracoes" class="nav-item"><i class="ph-fill ph-gear"></i> Configurações</a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="#" id="btn-logout" class="nav-item"><i class="ph-fill ph-sign-out"></i> Sair</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <div id="painel-view">
+                <header class="main-header">
+                    <h1>Fluxo de Produção</h1>
+                    
+                    <div class="header-search">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" id="searchInput" placeholder="Buscar por OS, Cliente, Serviço...">
+                    </div>
+
+                    <div class="header-actions">
+                        <button id="btn-filter-delivery" title="Filtrar apenas entregas"><i class="ph-fill ph-truck"></i></button>
+                        <button id="btn-tv-mode" title="Ativar Modo TV"><i class="ph-fill ph-television-simple"></i></button>
+                    </div>
+                     <div class="header-user">
+                        <span id="header-user-email">Carregando...</span>
+                        <i class="ph-fill ph-user-circle"></i>
+                    </div>
+                </header>
+
+                <div id="dashboard-summary" class="dashboard-summary">
+                    <div class="stat-card" id="summary-active" title="Clique para ver todos os serviços ativos">
+                        <i class="ph-fill ph-stack"></i><div class="stat-info"><h3 id="stat-ativos">0</h3><p>Serviços Ativos</p></div>
+                    </div>
+                    <div class="stat-card stat-urgent" id="summary-urgent" title="Clique para filtrar serviços urgentes">
+                        <i class="ph-fill ph-warning-circle"></i><div class="stat-info"><h3 id="stat-urgentes">0</h3><p>Serviços Urgentes</p></div>
+                    </div>
+                    <div class="stat-card stat-overdue" id="summary-overdue" title="Clique para filtrar prazos atrasados">
+                        <i class="ph-fill ph-calendar-x"></i><div class="stat-info"><h3 id="stat-atrasados">0</h3><p>Prazos Atrasados</p></div>
+                    </div>
+                </div>
+
+                <div class="dashboard-container">
+                    <div class="column" id="coluna-producao">
+                        <h2 class="column-header producao"><span>Em Produção <span class="card-count">(0)</span></span><button id="btn-add-task" data-column="producao-cards" title="Adicionar Novo Serviço"><i class="ph-bold ph-plus"></i></button></h2>
+                        <div class="cards-container" id="producao-cards"></div>
+                    </div>
+                    <div class="column" id="coluna-instalacao">
+                        <h2 class="column-header instalacao">Em Instalação <span class="card-count">(0)</span></h2>
+                        <div class="cards-container" id="instalacao-cards"></div>
+                    </div>
+                    <div class="column" id="coluna-retirada">
+                        <h2 class="column-header retirada">Para Retirada <span class="card-count">(0)</span></h2>
+                        <div class="cards-container" id="retirada-cards"></div>
+                    </div>
+                    <div class="column" id="coluna-finalizado">
+                        <h2 class="column-header finalizado">Finalizado <span class="card-count">(0)</span></h2>
+                        <div class="cards-container" id="finalizado-cards"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="relatorios-view" class="hidden">
+                 <header class="main-header report-header"><h1>Relatórios de Produção</h1><button id="btn-print-report" class="btn-export"><i class="ph-fill ph-printer"></i> Imprimir Relatório</button></header>
+                <div class="report-filters">
+                    <div class="filter-group"><i class="ph ph-magnifying-glass"></i><input type="text" id="report-search-filter" placeholder="Buscar no relatório..."></div>
+                    <div class="filter-group"><i class="ph ph-calendar"></i><input type="text" id="report-date-filter" placeholder="Filtrar por período"></div>
+                    <div class="filter-group"><i class="ph ph-user"></i><select id="report-installer-filter"><option value="">Todos Instaladores</option></select></div>
+                    <div class="filter-group"><i class="ph ph-briefcase"></i><select id="report-vendedor-filter"><option value="">Todos Vendedores</option></select></div>
+                    <button id="btn-clear-filters" class="btn-clear"><i class="ph-fill ph-x-circle"></i> Limpar</button>
+                </div>
+                <div class="relatorios-table-container">
+                    <table id="relatorios-table">
+                        <thead>
+                            <tr>
+                                <th>OS</th>
+                                <th>Serviço</th>
+                                <th>Cliente</th>
+                                <th>Vendedor</th>
+                                <th>Finalizado em</th>
+                                <th>Instalador</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div id="report-pagination" class="pagination-container">
+                    <button id="btn-prev-page" class="btn-modal"><i class="ph-fill ph-caret-left"></i> Anterior</button>
+                    <span id="report-page-info">Página 1 de 1</span>
+                    <button id="btn-next-page" class="btn-modal">Próxima <i class="ph-fill ph-caret-right"></i></button>
+                </div>
+            </div>
+
+            <div id="configuracoes-view" class="hidden">
+                <header class="main-header">
+                    <h1>Configurações</h1>
+                    <div class="header-actions">
+                        <button id="btn-theme-toggle" title="Alternar Tema"><i class="ph-fill ph-moon"></i></button>
+                    </div>
+                </header>
+                <div class="settings-container">
+                    
+                    <div class="settings-section">
+                        <h2><i class="ph-fill ph-user-circle"></i> Meu Perfil</h2>
+                        <div class="form-group">
+                            <label>Nome do Usuário</label>
+                            <input type="text" id="user-name-display" value="Giovanni" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="user-email-display" value="carregando..." disabled>
+                        </div>
+                        <button class="btn-export" id="btn-change-password"><i class="ph-fill ph-key"></i> Alterar Senha</button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h2><i class="ph-fill ph-sliders-horizontal"></i> Preferências do Painel</h2>
+                        <div class="form-group">
+                            <label for="default-view-select">Visualização padrão ao entrar</label>
+                            <select id="default-view-select">
+                                <option value="painel-view">Painel de Produção</option>
+                                <option value="relatorios-view">Relatórios</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h2><i class="ph-fill ph-users-three"></i> Gerenciar Equipe</h2>
+                        <ul class="team-list" id="team-list"></ul>
+                        <form id="add-member-form" class="add-user-form">
+                            <input type="text" id="new-member-name" placeholder="Nome do colaborador" required>
+                            <select id="new-member-role" required>
+                                <option value="Instalador">Instalador</option>
+                                <option value="Designer">Designer</option>
+                                <option value="Atendimento">Atendimento</option>
+                                <option value="Vendedor">Vendedor</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                            <button type="submit" class="btn-add-member"><i class="ph-fill ph-plus-circle"></i> Adicionar</button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="add-task-modal" class="modal-overlay">
+         <div class="modal-content">
+            <form id="task-form">
+                <h2 id="modal-title">Adicionar Novo Serviço</h2>
+                <input type="hidden" id="editing-card-id">
+                <input type="hidden" id="image-url-current" value=""> <div class="form-group"><label for="servico-input">Serviço</label><input type="text" id="servico-input" required></div>
+                <div class="form-group"><label for="cliente-input">Cliente</label><input type="text" id="cliente-input" required></div>
+                <div class="form-group"><label for="os-input">Nº da OS</label><input type="text" id="os-input" required></div>
+                <div class="form-group">
+                    <label for="vendedor-input">Vendedor</label>
+                    <select id="vendedor-input" required><option value="" disabled selected>Selecione um vendedor</option><option value="Danilo Lima">Danilo Lima</option><option value="Iara Cavalcante">Iara Cavalcante</option><option value="José Pedro">José Pedro</option></select>
+                </div>
+                <div class="form-group-grid">
+                    <div class="form-group">
+                        <label for="due-date-input">Prazo de Entrega</label>
+                        <input type="text" id="due-date-input" placeholder="Opcional...">
+                    </div>
+                    <div class="form-group">
+                        <label for="priority-input">Prioridade</label>
+                        <select id="priority-input" required><option value="normal" selected>Normal</option><option value="urgente">Urgente</option></select>
+                    </div>
+                </div>
+                <div class="form-group-inline"><label for="entrega-checkbox">Marcar para Entrega?</label><label class="switch"><input type="checkbox" id="entrega-checkbox"><span class="slider round"></span></label></div>
+                
+                <div class="form-group">
+                    <label>Imagem de Referência</label>
+                    <div class="image-upload-area">
+                        <div id="image-preview-container" class="hidden">
+                            <img id="image-preview" src="#" alt="Pré-visualização da Imagem">
+                            <button type="button" id="btn-remove-image" class="btn-remove-image" title="Remover Imagem"><i class="ph-fill ph-x-circle"></i></button>
+                        </div>
+                        <button type="button" id="btn-attach-image" class="btn-attach-image">
+                            <i class="ph-fill ph-upload-simple"></i>
+                            <span>Anexar Imagem</span>
+                        </button>
+                        <input type="file" id="image-upload-input" class="hidden" accept="image/png, image/jpeg, image/webp">
+                    </div>
+                </div>
+                
+                <div class="modal-actions"><button type="button" id="btn-cancelar" class="btn-modal btn-cancel">Cancelar</button><button type="submit" class="btn-modal btn-confirm">Salvar</button></div>
+            </form>
+        </div>
+    </div>
+    <div id="move-choice-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Para onde mover o serviço?</h2>
+            <p>Selecione o próximo passo.</p>
+            <input type="hidden" id="card-to-move-id">
+            <div class="modal-choices"><button id="btn-choice-instalacao" class="btn-choice instalacao"><i class="ph-fill ph-wrench"></i> Em Instalação</button><button id="btn-choice-retirada" class="btn-choice retirada"><i class="ph-fill ph-storefront"></i> Para Retirada</button></div>
+        </div>
+    </div>
+    <div id="notes-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Observações do Serviço</h2>
+            <input type="hidden" id="notes-card-id">
+            <div class="form-group"><label for="notes-textarea">Anotações</label><textarea id="notes-textarea" rows="5" placeholder="Digite aqui qualquer observação..."></textarea></div>
+            <div class="modal-actions">
+                <button type="button" id="btn-cancel-notes" class="btn-modal btn-cancel">Cancelar</button>
+                <button type="button" id="btn-save-notes" class="btn-modal btn-confirm">Salvar</button>
+            </div>
+        </div>
+    </div>
+    <div id="installer-modal" class="modal-overlay">
+        <div class="modal-content">
+            <form id="installer-form">
+                <h2>Definir Responsável</h2>
+                <p>Selecione o responsável por este serviço.</p>
+                <input type="hidden" id="installer-card-id">
+                <input type="hidden" id="installer-next-status">
+                <div class="form-group">
+                    <label for="installer-select">Instalador/Responsável</label>
+                    <select id="installer-select" required>
+                        <option value="" disabled selected>Selecione um instalador</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-modal btn-confirm">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="image-lightbox-modal" class="lightbox-overlay hidden">
+        <span class="lightbox-close-btn">&times;</span>
+        <img class="lightbox-content" id="lightbox-image">
+    </div>
+    <button id="btn-exit-tv-mode" class="hidden" title="Sair do Modo TV"><i class="ph-fill ph-x"></i></button>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="script.js?v=1.2"></script> </body>
+</html>
