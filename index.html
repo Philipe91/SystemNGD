@@ -10,9 +10,12 @@
     
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
     
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=11.0">
     
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Novas Bibliotecas para UI Premium (Gráficos e Magical UX) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
 <body>
 
@@ -55,6 +58,19 @@
                     </div>
                 </header>
 
+                <!-- META DIÁRIA -->
+                <div id="daily-goal-bar" class="daily-goal-bar">
+                    <div class="goal-label">
+                        <i class="ph-fill ph-target"></i>
+                        <span>Meta do Dia: <strong id="goal-target-text">10 OS</strong></span>
+                    </div>
+                    <div class="goal-track">
+                        <div class="goal-fill" id="goal-fill" style="width:0%"></div>
+                    </div>
+                    <span class="goal-status" id="goal-status">0 / 10</span>
+                    <button class="goal-edit-btn" id="btn-set-goal" title="Definir Meta"><i class="ph-fill ph-pencil-simple"></i></button>
+                </div>
+
                 <div id="dashboard-summary" class="dashboard-summary">
                     <div class="stat-card" id="summary-active" title="Clique para ver todos os serviços ativos">
                         <i class="ph-fill ph-stack"></i><div class="stat-info"><h3 id="stat-ativos">0</h3><p>Serviços Ativos</p></div>
@@ -67,28 +83,108 @@
                     </div>
                 </div>
 
+                <div class="urgency-legend">
+                    <span>Prazo:</span>
+                    <div class="leg-item"><div class="dot dot-ok"></div> Tranquilo (+5 dias)</div>
+                    <div class="leg-item"><div class="dot dot-warning"></div> Atenção (3-5 dias)</div>
+                    <div class="leg-item"><div class="dot dot-critical"></div> Crítico (≤2 dias)</div>
+                    <div class="leg-item"><div class="dot dot-overdue"></div> Atrasado / Urgente</div>
+                </div>
+
                 <div class="dashboard-container">
                     <div class="column" id="coluna-producao">
                         <h2 class="column-header producao"><span>Em Produção <span class="card-count">(0)</span></span><button id="btn-add-task" data-column="producao-cards" title="Adicionar Novo Serviço"><i class="ph-bold ph-plus"></i></button></h2>
                         <div class="cards-container" id="producao-cards"></div>
                     </div>
                     <div class="column" id="coluna-instalacao">
-                        <h2 class="column-header instalacao">Em Instalação <span class="card-count">(0)</span></h2>
+                        <h2 class="column-header instalacao"><span>Em Instalação <span class="card-count">(0)</span></span></h2>
                         <div class="cards-container" id="instalacao-cards"></div>
                     </div>
                     <div class="column" id="coluna-retirada">
-                        <h2 class="column-header retirada">Para Retirada <span class="card-count">(0)</span></h2>
+                        <h2 class="column-header retirada"><span>Para Retirada <span class="card-count">(0)</span></span></h2>
                         <div class="cards-container" id="retirada-cards"></div>
                     </div>
                     <div class="column" id="coluna-finalizado">
-                        <h2 class="column-header finalizado">Finalizado <span class="card-count">(0)</span></h2>
+                        <h2 class="column-header finalizado"><span>Finalizado <span class="card-count">(0)</span></span></h2>
                         <div class="cards-container" id="finalizado-cards"></div>
                     </div>
                 </div>
             </div>
 
             <div id="relatorios-view" class="hidden">
-                 <header class="main-header report-header"><h1>Relatórios de Produção</h1><button id="btn-print-report" class="btn-export"><i class="ph-fill ph-printer"></i> Imprimir Relatório</button></header>
+                 <header class="main-header report-header"><h1>Relatórios e Analytics</h1><button id="btn-print-report" class="btn-export"><i class="ph-fill ph-printer"></i> Imprimir Relatório</button></header>
+                
+                <!-- ===== ANALYTICS DASHBOARD ===== -->
+                <div class="analytics-dashboard">
+
+                    <!-- KPI Row -->
+                    <div class="kpi-row" id="kpi-row">
+                        <div class="kpi-card">
+                            <i class="ph-fill ph-check-circle"></i>
+                            <div class="kpi-info"><span id="kpi-total">—</span><p>Finalizados (Período)</p></div>
+                        </div>
+                        <div class="kpi-card kpi-success">
+                            <i class="ph-fill ph-trophy"></i>
+                            <div class="kpi-info"><span id="kpi-top-installer">—</span><p>Top Instalador</p></div>
+                        </div>
+                        <div class="kpi-card kpi-warning">
+                            <i class="ph-fill ph-storefront"></i>
+                            <div class="kpi-info"><span id="kpi-top-vendedor">—</span><p>Top Vendedor</p></div>
+                        </div>
+                        <div class="kpi-card kpi-info">
+                            <i class="ph-fill ph-chart-line-up"></i>
+                            <div class="kpi-info"><span id="kpi-avg-day">—</span><p>Média por Dia</p></div>
+                        </div>
+                    </div>
+
+                    <!-- Main Chart Row -->
+                    <div class="charts-row">
+                        <div class="chart-box chart-box-wide">
+                            <h3><i class="ph-fill ph-chart-line"></i> Produtividade — Últimos 7 Dias</h3>
+                            <div class="chart-canvas-wrap"><canvas id="productivityChart"></canvas></div>
+                        </div>
+                        <div class="chart-box">
+                            <h3><i class="ph-fill ph-chart-donut"></i> Mix de Serviços</h3>
+                            <div class="chart-canvas-wrap"><canvas id="serviceDonutChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <!-- Rankings Row -->
+                    <div class="rankings-row">
+                        <!-- Ranking Instaladores -->
+                        <div class="ranking-card">
+                            <div class="ranking-header">
+                                <i class="ph-fill ph-hard-hat" style="color:#6366f1"></i>
+                                <h3>Ranking Instaladores</h3>
+                                <span class="ranking-period">últimos 30 dias</span>
+                            </div>
+                            <ol class="ranking-list" id="ranking-instaladores"></ol>
+                        </div>
+
+                        <!-- Ranking Vendedores -->
+                        <div class="ranking-card">
+                            <div class="ranking-header">
+                                <i class="ph-fill ph-storefront" style="color:#f59e0b"></i>
+                                <h3>Ranking Vendedores</h3>
+                                <span class="ranking-period">últimos 30 dias</span>
+                            </div>
+                            <ol class="ranking-list" id="ranking-vendedores"></ol>
+                        </div>
+
+                        <!-- Ranking Serviços -->
+                        <div class="ranking-card">
+                            <div class="ranking-header">
+                                <i class="ph-fill ph-list-numbers" style="color:#06b6d4"></i>
+                                <h3>Serviços + Produzidos</h3>
+                                <span class="ranking-period">últimos 30 dias</span>
+                            </div>
+                            <ol class="ranking-list" id="ranking-servicos"></ol>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- ===== FIM ANALYTICS ===== -->
+
                 <div class="report-filters">
                     <div class="filter-group"><i class="ph ph-magnifying-glass"></i><input type="text" id="report-search-filter" placeholder="Buscar no relatório..."></div>
                     <div class="filter-group"><i class="ph ph-calendar"></i><input type="text" id="report-date-filter" placeholder="Filtrar por período"></div>
@@ -178,7 +274,10 @@
                 <h2 id="modal-title">Adicionar Novo Serviço</h2>
                 <input type="hidden" id="editing-card-id">
                 <input type="hidden" id="image-url-current" value=""> <div class="form-group"><label for="servico-input">Serviço</label><input type="text" id="servico-input" required></div>
-                <div class="form-group"><label for="cliente-input">Cliente</label><input type="text" id="cliente-input" required></div>
+                <div class="form-group-grid">
+                    <div class="form-group"><label for="cliente-input">Cliente</label><input type="text" id="cliente-input" required></div>
+                    <div class="form-group"><label for="telefone-input"><i class="ph-fill ph-phone" style="color:#25D366"></i> Telefone / WhatsApp</label><input type="tel" id="telefone-input" placeholder="(00) 00000-0000"></div>
+                </div>
                 <div class="form-group"><label for="os-input">Nº da OS</label><input type="text" id="os-input" required></div>
                 <div class="form-group">
                     <label for="vendedor-input">Vendedor</label>
@@ -259,9 +358,55 @@
     </div>
     <button id="btn-exit-tv-mode" class="hidden" title="Sair do Modo TV"><i class="ph-fill ph-x"></i></button>
 
+    <!-- MODAL: BRIEFING DO DIA -->
+    <div id="briefing-modal" class="modal-overlay">
+        <div class="modal-content briefing-content">
+            <div class="briefing-header">
+                <span class="briefing-sun">☀️</span>
+                <div>
+                    <h2 id="briefing-greeting">Bom dia!</h2>
+                    <p id="briefing-date" style="color:var(--light-text-color);font-size:0.9rem"></p>
+                </div>
+            </div>
+            <div class="briefing-items" id="briefing-items"></div>
+            <div class="modal-actions">
+                <button class="btn-modal btn-confirm" id="btn-close-briefing">Entendido, vamos trabalhar! 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: HISTÓRICO DO CARD -->
+    <div id="history-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2><i class="ph-fill ph-clock-counter-clockwise"></i> Histórico do Serviço</h2>
+            <p id="history-card-title" style="color:var(--light-text-color);margin-bottom:20px"></p>
+            <div class="history-timeline" id="history-timeline"></div>
+            <div class="modal-actions">
+                <button class="btn-modal btn-confirm" id="btn-close-history">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: META DIÁRIA -->
+    <div id="goal-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width:380px">
+            <h2><i class="ph-fill ph-target"></i> Definir Meta do Dia</h2>
+            <div class="form-group" style="margin-top:20px">
+                <label>Quantas OS a equipe deve finalizar hoje?</label>
+                <input type="number" id="goal-input" min="1" max="100" value="10" style="font-size:2rem;text-align:center;padding:12px">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-modal btn-cancel" id="btn-cancel-goal">Cancelar</button>
+                <button class="btn-modal btn-confirm" id="btn-save-goal">Salvar Meta</button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
-    <script src="script.js?v=1.2"></script> </body>
+    <script src="script.js?v=5.0"></script>
+    <script src="premium-ui.js?v=5.0"></script>
+</body>
 </html>
