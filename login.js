@@ -2,8 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     // CONEXÃO COM O SUPABASE
     // ==========================================================================
-    const SUPABASE_URL = 'https://fjcowturzyfxzbzammsh.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_5NlvxkBZSJUuKAwL6Ewj9Q__53Zql1q';
+    const SUPABASE_URL = 'https://cgqmsjmlzyvfbjdwyvtn.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_x-VkrPe06_KNxwDDnOj4lg_BZE3mkDP';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // ==========================================================================
